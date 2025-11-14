@@ -1,0 +1,189 @@
+
+
+//nav added here	
+try {
+    document.getElementById("nav_bar").innerHTML =
+    '<nav class="navbar navbar-inverse" role="banner">' +
+    '				<div class="navbar-header">' +
+    '					<button type="button" class="navbar-toggle" onclick="toggleNavbar()">' +
+    '						<span class="sr-only">Toggle navigation</span>' +
+    '						<span class="icon-bar"></span>' +
+    '						<span class="icon-bar"></span>' +
+    '						<span class="icon-bar"></span>' +
+    '					</button>' +
+    '				</div>' +
+ 
+   '				<div class="navbar-collapse" id="navbarMenu">' +
+    '					<ul class="nav navbar-nav">' +
+    '						<li class=""><a href="home.html">Home</a></li>' +
+     '						<li><a href="about.html">About us</a></li>' +
+    '						            <li class="dropdown" style="list-style-type:none">' +
+    '<a href="#" class="dropdown-toggle" data-toggle="dropdown">Product <b class="caret"></b></a>' +
+    '<ul class="dropdown-menu" style="background:#9c2624;">' +
+    ' <li><a href="filimitmonitoring.html" style="color:#fff; background:#9c2624;">Foreign Investment Limit Monitoring</a></li>' +
+	' <li><a href="systemdrivendisclosure.html" style="color:#fff; background:#9c2624;">System Driven Disclosure</a></li>' +
+	' <li><a href="ca.html" style="color:#fff; background:#9c2624;">Corporate Actions</a></li>' +
+	' <li><a href="ia.html" style="color:#fff; background:#9c2624;">Issuer Administration</a></li>' +
+    '</ul>' +
+            '</li>' +
+
+    '						<li><a href="contact.html">Contact us</a></li>' +
+	'						<li><a href="enquire.html">Enquire</a></li>' +
+    '						            <li class="newNav" style="list-style-type:none">' +
+    '<a href="companyregistration.html">Unlisted Issuer Admission</a>' +
+    
+            '</li>' +
+
+    '				   </ul>' +
+    '				</div>' +
+'</div>'+
+    			'</nav>';
+} catch (err) { }
+// footer added
+try {
+    document.getElementById("footer").innerHTML =
+     '<footer>' +
+    '			<div class="row no-margin">' +
+    '				<div class="col-sm-3">' +
+    '					<div class="footer-menu">' +
+    '						<div class="logomar"><a href="#"><img alt="" src="images/logo.png" style="width:33%; margin-left:-120px;"></a> </div><div></div>' +
+    '					</div>' +
+    '				</div>' +
+    '				<div class="col-sm-9" style="margin-top:0px padding-bottom:10px;">' +
+    '				  <div class="footer-menu">' +
+    '					<ul class="" style="list-style-type:none;">' +
+    '					  <li class="" style="float:left; margin-left:100px;"><a href="contact.html">Contact us</a></li>' +
+    //'					  <li class="" style="float:left; margin-left:50px;"><a href="https://nsdl.co.in/about/index.php">About us</a></li>' +
+    '					  <li class="" style="float:left; margin-left:50px;"><a href="privacy.html">Privacy </a></li>' +
+    '					  <li class="" style="float:left; margin-left:50px;"><a href="desclaimer.html">Disclaimer</a></li>' +
+    '					</ul>' +
+    '				  </div>' +
+    '				</div>' +
+
+    '			</div>' +
+    '			<div class="copy-text">Copyright &copy; 2018 National Securities Depository Ltd. (NSDL). All Rights Reserved</div>' +
+    '		</footer>';
+
+    function toggleNavbar() {
+      const menu = document.getElementById('navbarMenu');
+      const isMobile = window.innerWidth < 768;
+  
+      if (isMobile) {
+        if (menu.style.maxHeight && menu.style.maxHeight !== '0px') {
+          menu.style.maxHeight = '0px';
+        } else {
+          menu.style.maxHeight = menu.scrollHeight + 'px';
+        }
+      }
+    }
+
+  //Reset max-height on resize
+      window.addEventListener('resize', () => {
+        const menu = document.getElementById('navbarMenu');
+        if (window.innerWidth >= 768) {
+        menu.style.maxHeight = 'none';
+        } else if (!menu.style.maxHeight || menu.style.maxHeight === 'none') {
+        menu.style.maxHeight = '0px';
+        }
+      });
+
+  // carousel code start
+  
+  const track = document.getElementById('carouselTrack');
+  const container = document.getElementById('carouselContainer');
+  const slides = Array.from(track.children);
+  const totalSlides = slides.length;
+  let autoSlideInterval
+
+  // Clone first and last slides
+  const firstClone = slides[0].cloneNode(true);
+  const lastClone = slides[slides.length - 1].cloneNode(true);
+  track.appendChild(firstClone);
+  track.insertBefore(lastClone, slides[0]);
+
+  let currentIndex = 1;
+  let isTransitioning = false;
+
+  const updateIndicators = () => {
+    const buttons = indicatorsContainer.querySelectorAll('button');
+    buttons.forEach((btn, i) => {
+      btn.classList.toggle('active', i === currentIndex - 1);
+    });
+  };
+
+  const updatePosition = () => {
+    track.style.transition = 'transform 0.5s ease-in-out';
+    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+    updateIndicators();
+  };
+
+  const jumpToSlide = (index) => {
+    track.style.transition = 'none';
+    track.style.transform = `translateX(-${index * 100}%)`;
+  };
+
+  document.querySelector('.left.carousel-control').addEventListener('click', () => moveSlide(-1));
+  document.querySelector('.right.carousel-control').addEventListener('click', () => moveSlide(1));
+
+  const moveSlide = (direction) => {
+    if (isTransitioning) return;
+    isTransitioning = true;
+    currentIndex += direction;
+    updatePosition();
+  };
+
+  track.addEventListener('transitionend', () => {
+    if (currentIndex === 0) {
+      currentIndex = totalSlides;
+      jumpToSlide(currentIndex);
+    } else if (currentIndex === totalSlides + 1) {
+      currentIndex = 1;
+      jumpToSlide(currentIndex);
+    }
+    isTransitioning = false;
+  });
+
+  // Auto-slide with pause on hover
+  function startAutoSlide() {
+    autoSlideInterval = setInterval(() => moveSlide(1), 5000);
+  }
+
+  function stopAutoSlide() {
+    clearInterval(autoSlideInterval);
+  }
+
+  container.addEventListener('mouseenter', stopAutoSlide);
+  container.addEventListener('mouseleave', startAutoSlide);
+
+  // Swipe support
+  let startX = 0;
+  container.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+  });
+
+  container.addEventListener('touchend', (e) => {
+    const endX = e.changedTouches[0].clientX;
+    const diff = startX - endX;
+    if (Math.abs(diff) > 50) {
+      moveSlide(diff > 0 ? 1 : -1);
+    }
+  });
+
+  // Indicators
+  const indicatorsContainer = document.getElementById('carouselIndicators');
+  for (let i = 0; i < totalSlides; i++) {
+    const btn = document.createElement('button');
+    btn.onclick = () => {
+      currentIndex = i + 1;
+      updatePosition();
+    };
+    indicatorsContainer.appendChild(btn);
+  }
+
+  // Initial setup
+  jumpToSlide(currentIndex);
+  updateIndicators();
+
+// carousel code end
+
+} catch (err) { }

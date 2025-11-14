@@ -1,40 +1,38 @@
 package com.Chatbot.demo;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/v1/faq") // Base URL for both API endpoints
+@RequestMapping("/api/v1/faq")
 public class FaqApiController {
 
     @Autowired
-    private FaqRepository faqRepository; // Connects the controller to the database
+    private FaqService faqService; 
 
     /**
-     * API 1: GET /api/v1/faq/suggestions
-     * Example: http://localhost:8080/api/v1/faq/suggestions?q=java
-     * * This is for the "suggestion" popup. It takes a user's typed query
-     * and returns a list of all matching questions.
+     * API 1: /suggestions
+     * Calls the new CACHED service method.
      */
     @GetMapping("/suggestions")
     public List<FaqItem> getSuggestions(@RequestParam("q") String query) {
-        // Calls the custom method you defined in the repository
-        return faqRepository.findByQuestionContainingIgnoreCase(query);
+        return faqService.findSuggestions(query);
     }
 
     /**
-     * API 2: GET /api/v1/faq/answer
-     * Example: http://localhost:8080/api/v1/faq/answer?id=1
-     * * This is called after the user clicks a suggestion. It takes the
-     * unique ID of the question and returns the *single* full FaqItem.
+     * API 2: /answer (This is now used!)
+     * This endpoint gets the final answer AND logs the hit.
      */
     @GetMapping("/answer")
-    public FaqItem getAnswer(@RequestParam("id") Long id) {
-        // Uses the built-in 'findById' method.
-        // .orElse(null) gracefully returns null if the ID doesn't exist.
-        return faqRepository.findById(id)
-                .orElse(null);
+    public ResponseEntity<FaqItem> getAnswer(@RequestParam("id") Long id) {
+        Optional<FaqItem> item = faqService.getAnswerAndIncrementHit(id);
+        
+        // Returns the item if found, or a 404 Not Found if not.
+        return item.map(ResponseEntity::ok)
+                   .orElse(ResponseEntity.notFound().build());
     }
 }
